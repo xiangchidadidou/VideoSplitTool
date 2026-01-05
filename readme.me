@@ -1,0 +1,180 @@
+视频分割工具使用说明
+====================
+
+一、工具简介
+------------
+本工具基于 Python 和 ffmpeg 实现，将单个视频按指定秒数切割成多段。  
+默认策略：
+- 如果视频总时长小于等于 30 秒：不做切割；
+- 如果视频总时长大于 30 秒：按设定的分段秒数切割（默认 15 秒一段）；
+- 输出文件命名格式：原视频名_1.mp4、原视频名_2.mp4、原视频名_3.mp4……
+- 输出目录：运行工具时的当前目录。
+
+
+二、运行环境
+------------
+1. 操作系统
+- Windows 10 及以上。
+
+2. 必备软件
+- Python 3.8 及以上（用于开发/命令行运行及打包）；
+- ffmpeg（包含 ffmpeg.exe 与 ffprobe.exe）。
+
+3. ffmpeg 安装与配置
+- 建议安装路径：E:\env\ffmpeg\bin
+- 确保以下文件存在：
+  - E:\env\ffmpeg\bin\ffmpeg.exe
+  - E:\env\ffmpeg\bin\ffprobe.exe
+- 可选：将 E:\env\ffmpeg\bin 加入系统环境变量 PATH，便于命令行直接调用。
+
+
+三、源代码位置
+--------------
+- 脚本文件：GetData\video.py
+
+核心特点：
+- 内置可视化界面（Tkinter），适合直接双击使用；
+- 支持命令行参数，方便批量处理或脚本集成；
+- 分段长度以“秒”为单位，带输入校验，防止非法值导致 ffmpeg 报错。
+
+
+四、可视化界面使用说明
+----------------------
+1. 启动方式
+- 方法一：在资源管理器中双击 video.py（前提是 .py 关联了对应 Python）；
+- 方法二：在命令行中执行：
+  - cd 到项目根目录（含 GetData 文件夹的目录）；
+  - 执行：
+    python GetData\video.py
+  不带任何命令行参数时会自动启动 GUI 界面。
+
+2. 界面元素说明
+- “视频路径”输入框：
+  - 显示当前选择的视频文件路径；
+  - 可手动编辑，也可通过“浏览”按钮选择文件；
+  - 支持常见视频格式：mp4、mov、mkv、avi 等。
+- “浏览”按钮：
+  - 打开文件选择对话框，选择待切割的视频。
+- “分段秒数”输入框：
+  - 设置每一段视频的时长，单位为“秒”；
+  - 默认值为 15；
+  - 必须为大于 0 的正整数（例如：10、20、30）。
+- “开始切割”按钮：
+  - 开始执行视频切割逻辑；
+  - 下方状态栏会显示当前状态与结果提示。
+- 状态栏：
+  - 显示“请选择视频文件”、“正在切割…”、“完成，生成 X 段视频”等信息。
+
+3. 使用步骤
+- 步骤 1：启动程序；
+- 步骤 2：点击“浏览”，选择一个视频文件；
+- 步骤 3：在“分段秒数”输入框中填写每段时长（单位：秒，示例：15）；
+- 步骤 4：点击“开始切割”：
+  - 如果视频时长小于等于 30 秒：
+    - 弹出提示：“视频时长小于等于 30 秒，无需切割”；
+  - 如果视频时长大于 30 秒：
+    - 工具调用 ffmpeg 按指定秒数切割；
+    - 切割完成后弹出提示：“已生成 X 段视频\n输出目录: 当前运行目录”；
+    - 输出文件在当前运行目录下，以“原视频名_序号.mp4”的形式保存。
+
+
+五、命令行使用说明
+------------------
+1. 基本命令
+- 在项目根目录（包含 GetData 文件夹的目录）打开终端：
+
+  python GetData\video.py "<视频完整路径>"
+
+  示例：
+
+  python GetData\video.py "D:\videos\demo.mp4"
+
+  若不额外指定参数，默认：
+  - 分段秒数：15 秒；
+  - 切割阈值：总时长大于 30 秒才进行切割。
+
+2. 自定义分段秒数
+- 使用 --segment-length 指定每段视频时长（单位：秒）：
+
+  python GetData\video.py "D:\videos\demo.mp4" --segment-length 20
+
+- 约束说明：
+  - segment-length 必须为大于 0 的整数；
+  - 否则程序会输出“分段长度必须为正整数”，并退出。
+
+3. 输出说明
+- 输出目录为当前命令行所在目录；
+- 输出文件命名示例：
+  - demo_1.mp4
+  - demo_2.mp4
+  - demo_3.mp4
+
+
+六、打包为 Windows 可执行程序（EXE）
+----------------------------------
+本项目建议使用 PyInstaller 将 video.py 打包为独立的 Windows 应用程序。
+
+1. 安装 PyInstaller
+- 确保已安装 Python 3 且有可用的 pip；
+- 在命令行执行：
+
+  python -m pip install pyinstaller
+
+2. 在项目根目录执行打包命令
+- cd 到项目根目录（包含 GetData\video.py 的目录），执行：
+
+  pyinstaller --noconfirm --noconsole --onefile --name VideoSplitTool GetData\video.py
+
+- 参数说明：
+  - --onefile：打包为单个 EXE 文件；
+  - --noconsole：不显示控制台窗口（适合纯 GUI 场景）；
+  - --name VideoSplitTool：生成的 exe 名称为 VideoSplitTool.exe；
+  - GetData\video.py：入口脚本。
+
+3. 打包结果
+- 打包完成后，在项目根目录下会生成：
+  - dist\VideoSplitTool.exe
+  - build\...（中间构建文件，可选清理）
+- 最终可分发的程序为：
+  - dist\VideoSplitTool.exe
+
+4. 运行打包后的 EXE
+- 双击运行 VideoSplitTool.exe，将直接弹出可视化界面；
+- 操作方式与运行 video.py 时的 GUI 完全一致；
+- 依赖要求：
+  - 目标机器无需安装 Python；
+  - 仍需在目标机器上安装 ffmpeg，并保证：
+    - E:\env\ffmpeg\bin\ffmpeg.exe
+    - E:\env\ffmpeg\bin\ffprobe.exe
+    或该路径调整为与实际环境一致（需同步修改 video.py 中的 FFMPEG_BIN_DIR 之后重新打包）。
+
+
+七、常见问题与排查
+------------------
+1. 提示“未找到 ffprobe，请先安装 ffmpeg 并配置到 PATH”
+- 检查 E:\env\ffmpeg\bin 目录下是否存在 ffprobe.exe；
+- 若路径不同，请在 video.py 中调整：
+  - FFMPEG_BIN_DIR = r"你的ffmpeg\bin路径"
+- 修改后重新运行脚本或重新打包 EXE。
+
+2. 提示“未找到 ffmpeg，请先安装 ffmpeg 并配置到 PATH”
+- 同上，检查 ffmpeg.exe 是否存在；
+- 确保路径设置正确并与视频脚本中配置保持一致。
+
+3. 提示“分段秒数必须为正整数”或“分段长度必须为正整数”
+- 确认在 GUI 中输入的是纯数字（如 10、20、30）；
+- 命令行参数 --segment-length 同样必须是 >0 的整数。
+
+4.若已有ffmpeg，可下载源码，修改DEFAULT_FFMPEG_BIN_DIR为自己的路径，再用python打包即可
+
+5.空输入是默认路径DEFAULT_FFMPEG_BIN_DIR=r"E:\env\ffmpeg\bin"
+
+6.若没有下载ffmpeg，可以去官网下载或者下载ffmpeg.rar,然后解压，在路径中加入"解压路径（最好不要有中文）\ffmpeg\bin"
+
+八、后续可扩展方向
+------------------
+- 支持批量选择多个视频文件并依次切割；
+- 自动检测 ffmpeg 的安装位置（扫描常见路径或读取配置文件）；
+- 增加输出目录选择功能，而不仅仅是当前运行目录；
+- 增加日志记录功能，记录每次切割的详细信息。
+
